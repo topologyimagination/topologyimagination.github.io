@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9f8f1">
+<meta name="description" content="Tulsi is a Python library for generating reproducible multidimensional Gaussian fields with NumPy. Explore a field and copy the code to generate it.">
+<title>Tulsi · Gaussian fields for Python</title>
+<style>
+:root {
+  --ink: #103f32;
+  --muted: #45665c;
+  --paper: #f9f8f1;
+  --rule: #c8d1c5;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); margin: auto; width: min(1160px, 89%); font: 16px/1.55 system-ui, sans-serif }
+a { color: inherit; text-underline-offset: .25em }
+a:hover { color: #146652; text-decoration: underline }
+:focus-visible { outline: 3px solid #d57523; outline-offset: 4px }
+nav, footer, .row, .brand, .controls, .legend, .copy, .command { display: flex; align-items: center }
+nav, footer, .row, .command { justify-content: space-between }
+nav, footer { font-size: .92rem }
+nav { min-height: 85px; border-bottom: 1px solid var(--rule) }
+nav a, footer a { text-decoration: none; font-weight: 500 }
+.brand { gap: 10px; font: 600 24px/1 var(--serif); letter-spacing: -1px; white-space: nowrap }
+.links { display: flex; gap: clamp(16px,3vw,40px) }
+.external::after { content: "↗"; font-size: .9em; margin-left: 4px }
+section { padding: clamp(54px,6vw,90px) 0; border-bottom: 1px solid var(--rule) }
+.split { display: grid; grid-template-columns: 35% 57%; justify-content: space-between; align-items: center }
+h1, h2 { font-family: var(--serif); font-weight: 400; margin: 0; letter-spacing: -.055em; line-height: 1.04 }
+h1 { font-size: clamp(100px,10.3vw,150px); margin: 16px 0 12px -.045em }
+h2 { font-size: clamp(42px,4.1vw,58px) }
+p { color: var(--muted); margin: 16px 0 0 }
+.intro { font-size: clamp(19px,1.62vw,23px); line-height: 1.44; letter-spacing: -.025em; color: var(--ink) }
+.label { font: 12px/1.5 var(--mono); letter-spacing: .11em; text-transform: uppercase; color: var(--muted) }
+pre, code, .legend, output { font-family: var(--mono) }
+.command { gap: 20px; width: fit-content; border: 1px solid var(--rule); border-radius: 6px; padding: 8px 8px 8px 16px; margin: 30px 0 11px; background: #fffefa }
+.command code { font-size: 15px; white-space: nowrap }
+.prompt { color: #5f8272; margin-right: 10px; user-select: none }
+small { color: var(--muted) }
+button { display: inline-grid; place-items: center; color: inherit; font: inherit; background: none; cursor: pointer; padding: 0; border: 0; border-radius: 4px; min-width: 36px; min-height: 36px }
+button:hover { background: #dfe8da }
+button svg { height: 19px; width: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
+figure { margin: 0 }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 5/3; border-radius: 5px; background: #124741; cursor: crosshair }
+figcaption { margin-top: 13px; font-size: 14px }
+.legend { font-size: 12px; gap: 9px }
+#scale { width: clamp(64px,8vw,125px); height: 9px; border-radius: 1px }
+.controls { gap: 10px }
+.controls button { border-radius: 50%; border: 1px solid var(--rule) }
+output { min-width: 7ch; font-size: 14px }
+.plot { position: relative }
+#probe { position: absolute; pointer-events: none; font: 12px var(--mono); padding: 6px 9px; background: var(--paper); border-radius: 3px; box-shadow: 0 1px 10px #002c2433 }
+.example { background: #103c34; color: #f3f6dd; padding: 20px clamp(18px,2.4vw,30px) 26px; border-radius: 6px; min-width: 0 }
+.example .row { border-bottom: 1px solid #396056; margin-bottom: 19px; padding-bottom: 10px }
+.example button { font-size: 13px; gap: 7px; padding: 0 8px }
+.example button:hover { background: #26564c }
+.example .label, .keyword { color: #aae3c6 }
+.number { color: #ffcb8d }
+pre { overflow: auto; font-size: clamp(13px,1.18vw,16px); line-height: 1.7; margin: 0 }
+.reference { align-items: start }
+.function { margin: 0 0 22px }
+.function:last-child { margin: 0 }
+.function p { margin-top: 4px }
+.function code { font-size: 16px; font-weight: 600 }
+footer { padding: 30px 0 50px; gap: 8px; flex-wrap: wrap }
+@media (max-width: 850px) {
+  body { max-width: 660px }
+  .split { grid-template-columns: minmax(0, 1fr); gap: 33px }
+  .intro { max-width: 450px; font-size: 21px }
+  h1 { margin-top: 10px }
+  nav { min-height: 72px }
+  section { padding: 42px 0 }
+  .command { margin-top: 22px }
+  pre { font-size: 15px }
+}
+@media (max-width: 520px) {
+  nav { font-size: 13px }
+  .brand { font-size: 21px; gap: 6px }
+  .brand svg { width: 25px }
+  .links { gap: 13px }
+  .external::after { margin-left: 1px }
+  .legend { gap: 5px }
+  .controls { gap: 7px }
+  pre { font-size: clamp(11px,3.2vw,15px) }
+  .command { padding-left: 10px; gap: 9px }
+  .command code { font-size: 14px }
+  .intro { font-size: 20px }
+  footer { font-size: 13px }
+}
+</style>
+</head>
+<body>
+<nav aria-label="Main">
+<a class="brand" href="./">
+<svg width="33" height="36" viewBox="0 0 36 38" aria-hidden="true">
+  <path fill="#136348" d="M17 35C-1 35 2 19 1 16c13 0 17 7 16 19Z"/>
+  <path fill="#599152" d="M19 35C37 35 34 19 35 16c-13 0-17 7-16 19Z"/>
+  <path fill="#173f34" d="M18 1q-12 13 0 22Q30 14 18 1Z"/>
+</svg>Tulsi Lab</a>
+<div class="links"><a href="#reference">API</a><a class="external" href="https://github.com/tulsilab/tulsi">GitHub</a><a class="external" href="https://pypi.org/project/tulsi/">PyPI</a></div>
+</nav>
+<main>
+<section class="split">
+<div>
+<div class="label">Python library &nbsp; / &nbsp; v0.0.2</div>
+<h1>Tulsi</h1>
+<p class="intro">Generate reproducible Gaussian fields in any number of dimensions with NumPy.</p>
+<div class="command">
+<code><span class="prompt" aria-hidden="true">$</span><span id="install">pip install tulsi</span></code>
+<button class="copy" data-copy="install" aria-label="Copy install command" title="Copy install command"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5a2 2 0 0 0-2 2v8q0 2 2 2"/></svg></button>
+</div>
+<small>Python 3.8+ &nbsp;·&nbsp; NumPy 1.17+</small>
+</div>
+<figure>
+<div class="plot">
+<canvas width="1200" height="720" aria-label="Contour map of nine overlapping Gaussian peaks on a 180 by 300 grid. Yellow marks the highest values."></canvas>
+<span id="probe" hidden></span>
+</div>
+<figcaption class="row">
+<div class="legend">0.0<span id="scale"></span>1.0</div>
+<div class="controls"><button id="previous" aria-label="Previous seed"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<output id="seed">Seed 42</output>
+<button id="next" aria-label="Next seed"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div>
+</figcaption>
+</figure>
+</section>
+<section class="split" id="example">
+<div>
+<h2>Recreate the field</h2>
+<p>Choose a seed above, then run this example to generate the same 180 × 300 grid. Each of the nine peaks has a standard deviation between 12 and 35 grid cells.</p>
+</div>
+<div class="example">
+<div class="row"><span class="label">Python</span><button class="copy" data-copy="sample"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5a2 2 0 0 0-2 2v8q0 2 2 2"/></svg>Copy code</button></div>
+<pre><code id="sample"><span class="keyword">import</span> tulsi
+
+scalar_grid = tulsi.create_random_gaussians(
+    (<span class="number">180</span>, <span class="number">300</span>), <span class="number">9</span>, <span class="number">12</span>, <span class="number">35</span>, random_seed=<span class="number" id="sample-seed">42</span>
+)</code></pre>
+</div>
+</section>
+<section class="split reference" id="reference">
+<div><h2>API reference</h2>
+<p>Each function returns a NumPy <code>float32</code> array. Coordinates follow NumPy axis order.</p></div>
+<div>
+<div class="function"><code>create_gaussian</code><p>Place one peak at a given center. For a 2D grid, specify the center as <code>(row, column)</code> and the width as a standard deviation in grid cells.</p></div>
+<div class="function"><code>create_random_gaussians</code><p>Combine peaks, valleys, or both. Set <code>mode</code> to <code>"positive"</code>, <code>"negative"</code>, or <code>"mixed"</code>. Pass a seed to repeat the experiment.</p></div>
+<div class="function"><code>normalize_grid</code><p>Scale a field to new minimum and maximum values without changing its shape. Constant fields map to the lower bound.</p></div>
+</div>
+</section>
+</main>
+<footer><span>Tulsi Lab</span><div class="links"><a href="https://github.com/tulsilab/tulsi">Source code ↗</a><a href="https://pypi.org/project/tulsi/">Releases ↗</a></div></footer>
+<script>
+const canvas = document.querySelector("canvas");
+const context = canvas.getContext("2d");
+const probe = document.querySelector("#probe");
+const colors = [[7,41,50],[8,77,76],[20,119,96],[73,158,103],[158,193,94],[215,218,105],[255,235,146]];
+document.querySelector("#scale").style.background = "linear-gradient(to right," + colors.map(color => "rgb(" + color + ")").join(",") + ")";
+
+// NumPy centers and standard deviations for seeds 36 through 48.
+const fields = [[[68,54,21.159445496920373],[78,268,21.277878172837337],[165,204,23.754861049912677],[161,160,32.133152506866686],[40,73,15.269387168270267],[133,98,21.395382528995526],[0,197,33.49163738620431],[89,65,18.43181851057182],[52,59,23.137805810472436]],[[28,211,27.218380578456905],[47,20,28.164437883523533],[50,95,22.352200506838216],[170,294,13.481938224524397],[3,55,14.491387664784],[153,254,28.08478173197169],[155,73,14.973258967686924],[125,212,16.4310387729337],[104,84,28.238451956531996]],[[44,145,17.743924758496785],[70,216,26.59612214402279],[18,279,12.909078554667332],[99,250,23.42173210533937],[154,131,23.14546659155841],[125,40,13.69236433088046],[151,220,27.414296862333],[62,119,24.067604711154928],[17,118,21.348286830765584]],[[175,150,24.404714342749237],[138,40,19.046891073698156],[143,173,30.199592708420916],[174,45,17.270768934083122],[116,282,27.32185240490536],[64,229,27.163874944727244],[71,63,17.302473991326796],[50,67,23.08335427990469],[29,169,34.44998643033953]],[[101,218,27.94854400644325],[78,282,13.371997381029807],[84,207,33.21514293730397],[127,142,19.782985892680838],[118,180,28.8044384693625],[142,33,14.498450434439164],[64,191,12.973560592711975],[96,14,19.343255600044422],[116,63,29.853654522046902]],[[119,286,29.662438084618785],[127,37,31.02072597640713],[60,254,20.04500524328519],[175,153,25.857497895422785],[11,101,26.30154722172595],[177,219,31.805030449462254],[75,101,21.87365262555655],[39,178,34.440592480444344],[90,278,13.345096954026221]],[[16,232,22.094204114297202],[77,257,28.03946466836537],[36,28,34.439314087645386],[132,228,30.079479021369938],[92,38,22.358876571598046],[90,111,33.31559474351784],[140,193,30.923517105229088],[98,133,17.226490601049868],[16,166,13.467796890396032]],[[90,195,13.006832443696922],[103,6,31.30188939775369],[83,176,17.168220294683362],[152,225,18.064920542002618],[49,125,22.373721901025505],[26,286,32.51373839120998],[34,83,18.40628884892564],[161,126,12.09378767467774],[76,92,33.890342378663135]],[[120,36,17.93660071977378],[119,121,34.2912308073217],[96,48,31.717754491805746],[3,48,19.773124826216097],[72,203,26.180285945969903],[79,286,21.462217959949598],[72,281,33.31521993333188],[105,214,12.447628548476915],[106,239,32.71736933442161]],[[166,171,24.155296338914663],[95,229,30.66893364122096],[101,153,29.92481246514911],[101,238,25.679365099839956],[50,122,27.439358115510345],[92,188,31.32189418186302],[21,217,24.16742338719806],[103,289,22.78134676399894],[74,243,31.90136801606519]],[[90,271,13.776216243870094],[98,81,26.30256109166106],[24,280,13.953776099591861],[137,188,29.838150168908022],[42,153,29.215677529237578],[130,264,23.480372762111717],[92,238,13.268962651685277],[112,219,29.7767628479611],[141,19,14.416360715268121]],[[17,222,29.33438279375098],[77,139,14.385675681901516],[14,290,19.377257380223462],[151,60,31.72846135144117],[24,153,16.122521260143053],[52,225,30.238499057328735],[170,166,30.899979815360265],[24,183,21.974858795365574],[51,93,28.4318156720649]],[[23,116,25.70279027067482],[121,154,27.973313792170256],[168,195,31.851686519046545],[108,176,24.143386491607387],[140,231,16.84245361028041],[145,31,13.966838852603425],[66,142,20.66597046118233],[171,53,20.023966159007568],[15,200,28.329630737871707]]];
+let seed = 42;
+const grid = new Float32Array(180 * 300);
+
+function drawField() {
+  grid.fill(0);
+  for (const [centerRow, centerColumn, sigma] of fields[seed - 36]) {
+    for (let index = 0; index < grid.length; index++) {
+      const squaredDistance = (Math.floor(index / 300) - centerRow) ** 2 + (index % 300 - centerColumn) ** 2;
+      grid[index] += Math.fround(Math.exp(-squaredDistance / (2 * sigma ** 2)));
+    }
+  }
+  const minimum = Math.min(...grid);
+  const range = Math.fround(Math.max(...grid) - minimum);
+  for (let index = 0; index < grid.length; index++) grid[index] = Math.fround(grid[index] - minimum) / range;
+  const image = context.createImageData(canvas.width, canvas.height);
+  const previousRow = new Float32Array(canvas.width);
+  for (let pixelRow = 0; pixelRow < canvas.height; pixelRow++) {
+    const row = pixelRow * 179 / (canvas.height - 1);
+    const top = Math.min(Math.floor(row), 178);
+    const down = row - top;
+    let previousValue = 0;
+    for (let pixelColumn = 0; pixelColumn < canvas.width; pixelColumn++) {
+      const column = pixelColumn * 299 / (canvas.width - 1);
+      const left = Math.min(Math.floor(column), 298);
+      const across = column - left;
+      const index = top * 300 + left;
+      const upper = grid[index] * (1 - across) + grid[index + 1] * across;
+      const lower = grid[index + 300] * (1 - across) + grid[index + 301] * across;
+      const value = upper * (1 - down) + lower * down;
+      const position = value * (colors.length - 1);
+      const band = Math.min(Math.floor(position), colors.length - 2);
+      const weight = position - band;
+      const level = Math.round(value * 18);
+      const slope = Math.hypot(value - previousValue, value - previousRow[pixelColumn]);
+      const contour = level && pixelColumn && pixelRow ? Math.max(0, 1 - Math.abs(value - level / 18) / (slope * 1.3 + 0.00001)) : 0;
+      const offset = 4 * (pixelRow * canvas.width + pixelColumn);
+      for (let channel = 0; channel < 3; channel++) {
+        const base = colors[band][channel] * (1 - weight) + colors[band + 1][channel] * weight;
+        image.data[offset + channel] = base + (245 - base) * contour * 0.68;
+      }
+      image.data[offset + 3] = 255;
+      previousRow[pixelColumn] = previousValue = value;
+    }
+  }
+  context.putImageData(image, 0, 0);
+  document.querySelector("#seed").textContent = "Seed " + seed;
+  document.querySelector("#sample-seed").textContent = seed;
+}
+document.querySelector("#previous").onclick = () => { seed = seed === 36 ? 48 : seed - 1; drawField(); };
+document.querySelector("#next").onclick = () => { seed = seed === 48 ? 36 : seed + 1; drawField(); };
+canvas.onpointermove = event => {
+  const column = Math.round(event.offsetX / canvas.clientWidth * 299);
+  const row = Math.round(event.offsetY / canvas.clientHeight * 179);
+  probe.textContent = "[" + row + ", " + column + "]  " + grid[row * 300 + column].toFixed(3);
+  probe.hidden = false;
+  probe.style.left = Math.min(event.offsetX + 12, canvas.clientWidth - probe.offsetWidth - 6) + "px";
+  probe.style.top = Math.max(6, event.offsetY - 36) + "px";
+};
+canvas.onpointerleave = () => { probe.hidden = true; };
+for (const button of document.querySelectorAll("[data-copy]")) {
+  const original = button.innerHTML;
+  let resetTimer;
+  button.onclick = async () => {
+    const target = document.getElementById(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(target.textContent);
+      button.textContent = "✓";
+    } catch {
+      const selection = window.getSelection();
+      selection.selectAllChildren(target);
+      button.textContent = "Selected";
+    }
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { button.innerHTML = original; }, 1500);
+  };
+}
+drawField();
+</script>
+</body>
+</html>
