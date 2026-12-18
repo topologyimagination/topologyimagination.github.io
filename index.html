@@ -91,6 +91,10 @@ footer { padding: 30px 0 50px; gap: 8px; flex-wrap: wrap }
   .intro { font-size: 20px }
   footer { font-size: 13px }
 }
+@media (max-width: 410px) {
+  nav { flex-wrap: wrap; gap: 8px 16px; padding: 14px 0 }
+  nav .links { flex: 1 0 100%; justify-content: space-between }
+}
 </style>
 </head>
 <body>
@@ -100,8 +104,8 @@ footer { padding: 30px 0 50px; gap: 8px; flex-wrap: wrap }
   <path fill="#136348" d="M17 35C-1 35 2 19 1 16c13 0 17 7 16 19Z"/>
   <path fill="#599152" d="M19 35C37 35 34 19 35 16c-13 0-17 7-16 19Z"/>
   <path fill="#173f34" d="M18 1q-12 13 0 22Q30 14 18 1Z"/>
-</svg>Tulsi Lab</a>
-<div class="links"><a href="#reference">API</a><a class="external" href="https://github.com/tulsilab/tulsi">GitHub</a><a class="external" href="https://pypi.org/project/tulsi/">PyPI</a></div>
+</svg>Imagine Topology</a>
+<div class="links"><a href="#reference">API</a><a class="external" href="https://github.com/imaginetopology/tulsi">GitHub</a><a class="external" href="https://pypi.org/project/tulsi/">PyPI</a></div>
 </nav>
 <main>
 <section class="split">
@@ -152,7 +156,7 @@ scalar_grid = tulsi.create_random_gaussians(
 </div>
 </section>
 </main>
-<footer><span>Tulsi Lab</span><div class="links"><a href="https://github.com/tulsilab/tulsi">Source code ↗</a><a href="https://pypi.org/project/tulsi/">Releases ↗</a></div></footer>
+<footer><span>Imagine Topology</span><div class="links"><a href="https://github.com/imaginetopology/tulsi">Source code ↗</a><a href="https://pypi.org/project/tulsi/">Releases ↗</a></div></footer>
 <script>
 const canvas = document.querySelector("canvas");
 const context = canvas.getContext("2d");
